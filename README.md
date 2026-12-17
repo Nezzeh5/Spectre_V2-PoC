@@ -14,10 +14,11 @@ Spectre_V2-PoC/
 │   ├── spectreV2.asm                     # Ground model (livello astratto)
 │   ├── spectreV2Refinement1.asm          # Raffinamento 1 (training concreto del BTB)
 │   ├── spectreV2Refinement2.asm          # Raffinamento 2 (canale laterale cache e CTLSPEC)
-│   ├── scenario1_attack_success.avalla   # Scenario di validazione: attacco riuscito
-│   ├── scenario2_btb_interference.avalla # Scenario di validazione: interferenza sul BTB
-│   ├── scenario3_short_window.avalla     # Scenario di validazione: finestra speculativa breve
-│   └── relazione.pdf                     # Documentazione tecnica e corrispondenza C <-> ASMETA
+│   ├── relazione.pdf                     # Documentazione tecnica e corrispondenza C <-> ASMETA
+│   └── scenarios/
+│       ├── scenario1_attack_success.avalla   # Scenario di validazione: attacco riuscito
+│       ├── scenario2_btb_interference.avalla # Scenario di validazione: interferenza sul BTB
+│       └── scenario3_short_window.avalla     # Scenario di validazione: finestra speculativa breve
 └── README.md
 ```
 
