@@ -1,0 +1,55 @@
+scenario scenario2_btb_interference
+load spectreV2Refinement2.asm
+
+// SETUP -> POISON_BTB -> 5 step di training
+step
+step
+step
+step
+step
+step
+check trainCounter = 5;
+
+// Interferenza esterna: trained diventa false
+set interference := true;
+step
+check trained = false;
+check attackerPhase(attacker) = TRIGGER_CALL;
+
+// Trigger della vittima
+step
+check attackerPhase(attacker) = RELOAD_PROBE;
+check triggered = true;
+
+// Senza poisoning riuscito, la vittima non entra in SPECULATIVE_EXECUTION
+step
+check victimPhase(victim) = RESOLVE_MISPREDICT;
+check cacheState(3) = false;
+
+// Chiusura ciclo vittima
+step
+check victimPhase(victim) = IDLE;
+check done = true;
+
+// Scansione Reload: tutte le righe sono fredde (latenza 150)
+set measuredLatency(0) := 150;
+step
+set measuredLatency(1) := 150;
+step
+set measuredLatency(2) := 150;
+step
+set measuredLatency(3) := 150;
+step
+set measuredLatency(4) := 150;
+step
+set measuredLatency(5) := 150;
+step
+set measuredLatency(6) := 150;
+step
+set measuredLatency(7) := 150;
+step
+
+// Nessun leak rilevato -> l'attaccante riparte da SETUP
+step
+check leaked = false;
+check attackerPhase(attacker) = SETUP;

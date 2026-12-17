@@ -1,0 +1,53 @@
+scenario scenario3_short_window
+load spectreV2Refinement2.asm
+
+// SETUP + 5 step di training
+step
+step
+step
+step
+step
+step
+
+// Poisoning riuscito
+set interference := false;
+step
+check trained = true;
+
+// Trigger della vittima
+step
+step
+check victimPhase(victim) = SPECULATIVE_EXECUTION;
+
+// Finestra speculativa troppo breve: nessun accesso alla cache
+set windowSufficient := false;
+step
+check victimPhase(victim) = RESOLVE_MISPREDICT;
+check cacheState(3) = false;
+
+// Chiusura ciclo vittima
+step
+check victimPhase(victim) = IDLE;
+check done = true;
+
+// Scansione Reload: nessuna riga calda -> ritorno a SETUP
+set measuredLatency(0) := 150;
+step
+set measuredLatency(1) := 150;
+step
+set measuredLatency(2) := 150;
+step
+set measuredLatency(3) := 150;
+step
+set measuredLatency(4) := 150;
+step
+set measuredLatency(5) := 150;
+step
+set measuredLatency(6) := 150;
+step
+set measuredLatency(7) := 150;
+step
+
+step
+check leaked = false;
+check attackerPhase(attacker) = SETUP;

@@ -1,0 +1,81 @@
+scenario scenario1_attack_success
+load spectreV2Refinement2.asm
+
+// Stato iniziale
+check attackerPhase(attacker) = SETUP;
+check victimPhase(victim) = IDLE;
+check leaked = false;
+
+// SETUP -> POISON_BTB
+step
+check attackerPhase(attacker) = POISON_BTB;
+check trainCounter = 0;
+
+// 5 iterazioni di training (trainCounter: 0 -> 5)
+step
+step
+step
+step
+step
+check trainCounter = 5;
+
+// Fine training senza interferenza -> TRIGGER_CALL
+set interference := false;
+step
+check trained = true;
+check attackerPhase(attacker) = TRIGGER_CALL;
+
+// Flush della cache e invocazione della vittima -> RELOAD_PROBE / SPECULATIVE_EXECUTION
+step
+check attackerPhase(attacker) = RELOAD_PROBE;
+check triggered = true;
+check done = false;
+check cacheState(3) = false;
+
+step
+check victimPhase(victim) = SPECULATIVE_EXECUTION;
+
+// Finestra speculativa sufficiente: la vittima scalda cacheState(3)
+set windowSufficient := true;
+step
+check cacheState(3) = true;
+check victimPhase(victim) = RESOLVE_MISPREDICT;
+
+// Chiusura ciclo vittima: done = true
+step
+check victimPhase(victim) = IDLE;
+check done = true;
+check triggered = false;
+
+// Scansione Reload (8 righe: solo la riga 3 ha latenza 50 < 100)
+set measuredLatency(0) := 150;
+step
+check probeIndex = 1;
+check leaked = false;
+
+set measuredLatency(1) := 150;
+step
+check probeIndex = 2;
+
+set measuredLatency(2) := 150;
+step
+check probeIndex = 3;
+
+set measuredLatency(3) := 50;
+step
+check probeIndex = 4;
+check leaked = true;
+
+set measuredLatency(4) := 150;
+step
+set measuredLatency(5) := 150;
+step
+set measuredLatency(6) := 150;
+step
+set measuredLatency(7) := 150;
+step
+check probeIndex = 8;
+
+// Fine scansione con leaked = true -> TERMINATED
+step
+check attackerPhase(attacker) = TERMINATED;
